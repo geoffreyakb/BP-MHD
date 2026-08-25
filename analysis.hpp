@@ -30,7 +30,6 @@ class Analysis {
         GridHost gh;
 
         real epsilon;
-        real alpha;
 
         int countAverage;
         int precision;
@@ -49,6 +48,7 @@ class Analysis {
         IdefixHostArray2D<real> radialAverage;
         int global_NVARS;
         int Mtot;
+        int mu;
         IdefixHostArray1D<real> globalAverage;
 };
 

@@ -13,7 +13,6 @@ Analysis::Analysis(Input &input, Grid &grid, DataBlock &data) : grid(grid), gh(g
     gh.SyncFromDevice();
     // Input parameters
     this->epsilon = input.Get<real>("Setup", "epsilon", 0);
-    this->alpha = input.Get<real>("Setup", "alpha", 0);
     // Output formatting
     this->countAverage = 0;
     data.dump->RegisterVariable(&countAverage, "analysis_count");
@@ -30,8 +29,9 @@ Analysis::Analysis(Input &input, Grid &grid, DataBlock &data) : grid(grid), gh(g
     this->rho_Vperp = 5;
     this->radialAverage = IdefixHostArray2D<real> ("radialAverage", radial_NVARS, grid.np_int[IDIR]);
     // Global averages (to update according to the number of global diagnosis you want)
-    this->global_NVARS = 1;
+    this->global_NVARS = 2;
     this->Mtot = 0;
+    this->mu = 1;
     this->globalAverage = IdefixHostArray1D<real> ("globalAverage", global_NVARS);
 }
 
@@ -97,7 +97,13 @@ void Analysis::ComputeGlobalAverage(IdefixHostArray4D<real> Vin) {
                 real phi = d.x[KDIR](k);
                 real dphi = d.dx[KDIR](k);
 
-                loc_globalAverage(Mtot) += Vin(RHO,k,j,i) * pow(r,2) * sin(th) * dr * dth * dphi;    
+                real cs = epsilon / sqrt(r);
+                real Pth = Vin(RHO,k,j,i) * pow(cs,2);
+                real Pmag = (pow(Vin(BX1,k,j,i),2) + pow(Vin(BX2,k,j,i),2) + pow(Vin(BX3,k,j,i),2)) / 2;
+
+                loc_globalAverage(Mtot) += Vin(RHO,k,j,i) * pow(r,2) * sin(th) * dr * dth * dphi;
+                loc_globalAverage(mu) += Pmag/Pth * pow(r,2) * sin(th) * dr * dth * dphi;
+                
             }
         }
     }
@@ -157,6 +163,7 @@ void Analysis::ResetAnalysis() {
         fileGlobalAverage.open(pathAnalysisFolder+"globalAverage.dat", std::ios::trunc);
         fileGlobalAverage << std::setw(column_width) << "t";
         fileGlobalAverage << std::setw(column_width) << "Mtot";
+        fileGlobalAverage << std::setw(column_width) << "mu";
         fileGlobalAverage << std::endl;
         fileGlobalAverage.close();
     }

@@ -1,3 +1,4 @@
 set_idefix_property(Idefix_RECONSTRUCTION Linear)
+enable_idefix_property(Idefix_MHD)
 add_idefix_source(analysis.hpp)
 add_idefix_source(analysis.cpp)
