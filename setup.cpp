@@ -9,6 +9,7 @@ real thInGlob;
 real thOutGlob;
 real epsilonGlob;
 real densityFloorGlob;
+real vAmaxGlob;
 real A0Glob;
 real NrGlob;
 real NthGlob;
@@ -35,23 +36,11 @@ void MySoundSpeed(DataBlock &data, const real t, IdefixArray3D<real> &cs) {
                 });
 }
 
-KOKKOS_INLINE_FUNCTION real computeVaMax(real t_change, real Va_max_init, real Va_max_final, real t){
-    real Va_max;
-    if (t < t_change) {
-        Va_max = t * (Va_max_final - Va_max_init) / t_change + Va_max_init;
-    }
-    else {
-        Va_max = Va_max_final;
-    }
-
-    return Va_max;
-}
-
 void InternalBoundary(Hydro *hydro, const real t) {
     auto *data = hydro->data;
     IdefixArray4D<real> Vc = hydro->Vc;
     real densityFloor = densityFloorGlob;
-    real Va_max = computeVaMax(4.0, 50.0, 8.0, t);
+    real vAmax = vAmaxGlob;
 
     idefix_for("InternalBoundary",
                 0, data->np_tot[KDIR],
@@ -60,8 +49,8 @@ void InternalBoundary(Hydro *hydro, const real t) {
                 KOKKOS_LAMBDA (int k, int j, int i) {
                     real B = sqrt(pow(Vc(BX1,k,j,i), 2) + pow(Vc(BX2,k,j,i), 2) + pow(Vc(BX3,k,j,i), 2)) ;
                     real Va = B / sqrt(Vc(RHO,k,j,i));
-                    if (pow(Va, 2) > pow(Va_max, 2)) {
-                        Vc(RHO,k,j,i) = pow(B, 2) / pow(Va_max, 2);
+                    if (pow(Va, 2) > pow(vAmax, 2)) {
+                        Vc(RHO,k,j,i) = pow(B, 2) / pow(vAmax, 2);
                     }
 
                     if(Vc(RHO,k,j,i) < densityFloor) {
@@ -225,6 +214,7 @@ Setup::Setup(Input &input, Grid &grid, DataBlock &data, Output &output) {
     thOutGlob = input.Get<real>("Grid", "X2-grid", 4);
     epsilonGlob = input.Get<real>("Setup", "epsilon", 0);
     densityFloorGlob = input.Get<real>("Setup", "densityFloor", 0);
+    vAmaxGlob = input.Get<real>("Setup", "vAmax", 0);
     A0Glob = input.Get<real>("Setup", "A0", 0);
     NrGlob = input.Get<real>("Setup", "Nr", 0);
     NthGlob = input.Get<real>("Setup", "Nth", 0);
