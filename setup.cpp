@@ -10,6 +10,8 @@ real thOutGlob;
 real epsilonGlob;
 real densityFloorGlob;
 real A0Glob;
+real NrGlob;
+real NthGlob;
 real ampGlob;
 enum GravityPotential {Kepler, Einstein};
 GravityPotential gravityGlob;
@@ -224,6 +226,8 @@ Setup::Setup(Input &input, Grid &grid, DataBlock &data, Output &output) {
     epsilonGlob = input.Get<real>("Setup", "epsilon", 0);
     densityFloorGlob = input.Get<real>("Setup", "densityFloor", 0);
     A0Glob = input.Get<real>("Setup", "A0", 0);
+    NrGlob = input.Get<real>("Setup", "Nr", 0);
+    NthGlob = input.Get<real>("Setup", "Nth", 0);
     ampGlob = input.Get<real>("Setup", "amp", 0);
     if (input.Get<std::string>("Setup", "gravity", 0) == "Kepler") gravityGlob = GravityPotential::Kepler;
     else if (input.Get<std::string>("Setup", "gravity", 0) == "Einstein") gravityGlob = GravityPotential::Einstein;
@@ -263,6 +267,8 @@ void Setup::InitFlow(DataBlock &data) {
     real thIn = thInGlob;
     real thOut = thOutGlob;
     real A0 = A0Glob;
+    real Nr = NrGlob;
+    real Nth = NthGlob;
     IdefixHostArray4D<real> A = IdefixHostArray4D<real>("Setup_VectorPotential", 3, data.np_tot[KDIR], data.np_tot[JDIR], data.np_tot[IDIR]);
     real amp = ampGlob;
     std::default_random_engine generator(0);
@@ -307,14 +313,12 @@ void Setup::InitFlow(DataBlock &data) {
                 A(IDIR,k,j,i) = 0.0;
                 A(JDIR,k,j,i) = 0.0;
 
-                real Nr = 5;
                 real Lr = (r - rIn) / (rOut - rIn);
-                real Nth = 3;
                 real Lth = (th - thIn) / (thOut - thIn);
                 real p_gas = d.Vc(RHO,k,j,i) * pow(cs, 2);
                 real p_min = densityFloor * pow(cs, 2);
                 if (p_gas - p_min > 0) {
-                    A(KDIR,k,j,i) = A0 * sqrt(p_gas - p_min) * pow(r,2)*sin(th) * sin(M_PI * Nr * Lr) * sin(M_PI * Nth * Lth);
+                    A(KDIR,k,j,i) = A0 * sqrt(p_gas - p_min) * pow(r/rIn,2)*sin(th) * sin(M_PI * Nr * Lr) * sin(M_PI * Nth * Lth);
                 }
                 else {
                     A(KDIR,k,j,i) = ZERO_F;

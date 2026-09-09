@@ -32,6 +32,12 @@ Analysis::Analysis(Input &input, Grid &grid, DataBlock &data) : grid(grid), gh(g
     this->global_NVARS = 2;
     this->Mtot = 0;
     this->mu = 1;
+    // this->EK_X1 = 2;
+    // this->EK_X2 = 3;
+    // this->EK_X3 = 4;
+    // this->EM_X1 = 5;
+    // this->EM_X2 = 6;
+    // this->EM_X3 = 7;
     this->globalAverage = IdefixHostArray1D<real> ("globalAverage", global_NVARS);
 }
 
@@ -103,7 +109,8 @@ void Analysis::ComputeGlobalAverage(IdefixHostArray4D<real> Vin) {
 
                 loc_globalAverage(Mtot) += Vin(RHO,k,j,i) * pow(r,2) * sin(th) * dr * dth * dphi;
                 loc_globalAverage(mu) += Pmag/Pth * pow(r,2) * sin(th) * dr * dth * dphi;
-                
+                // loc_globalAverage(EK_X1) += Vin(RHO,k,j,i) * (pow(Vin(VX1,k,j,i),2) + pow(Vin(VX2,k,j,i),2) + pow(Vin(VX3,k,j,i),2)) / 2;
+                // loc_globalAverage(E_M) += (pow(Vin(BX1,k,j,i),2) + pow(Vin(BX2,k,j,i),2) + pow(Vin(BX3,k,j,i),2)) / 2;
             }
         }
     }

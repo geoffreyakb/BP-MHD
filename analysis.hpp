@@ -49,6 +49,12 @@ class Analysis {
         int global_NVARS;
         int Mtot;
         int mu;
+        // int EK_X1;
+        // int EK_X2;
+        // int EK_X3;
+        // int EM_X1;
+        // int EK_X2;
+        // int EK_X3;
         IdefixHostArray1D<real> globalAverage;
 };
 
